@@ -1,6 +1,6 @@
 # Roadmap
 
-To the current actor, execute () returns an array that can contain non-native types, it is expected in the next version that execute () returns an array object "PostgreSQLQueryResult" which gives more info on the result of the query. The data will be of native GDscript type.
+Currently execute () returns an array that can contain non-native types, it is expected in the next version that execute () will return an array object "PostgreSQLQueryResult" which gives more info on the result of the query. The data will be of native GDscript type.
 
 Exemple:
 ```
