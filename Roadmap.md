@@ -46,3 +46,5 @@ The class could also include functions to sort values ​​and get values ​�
 Next, I will need to provide the conversion table from postgres types to native GDscript types in the documentation.
 
 I need to fix the ssl / tls connection
+
+clean the script from all `print()` and create a dedicated logging function
