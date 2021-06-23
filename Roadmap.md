@@ -48,3 +48,22 @@ Next, I will need to provide the conversion table from postgres types to native 
 I need to fix the ssl / tls connection
 
 clean the script from all `print()` and create a dedicated logging function
+
+once all this is done, publish in AssetLIB
+
+
+
+
+
+
+get rich and famous
+
+
+
+
+
+
+
+
+
+I'm kidding there
