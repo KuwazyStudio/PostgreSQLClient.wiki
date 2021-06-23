@@ -16,6 +16,29 @@ class PostgreSQLQueryResult:
 	
 	## This is usually a single word that identifies which SQL command was completed.
 	var command_tag: String
+
+	## Function that returns all the values ​​of a field.
+	func get_field_value(field_name: String) -> Array:
+		var values := []
+		
+		var fields_index: int
+		
+		for i in number_of_fields_in_a_row:
+			if row_description[i]["field_name"] == field_name:
+				fields_index = i
+				
+				break
+		
+		if fields_index == null:
+			return values
+			
+		for data in data_row:
+			values.append(data[fields_index])
+		
+		return values
+
+
+	func blablablabla....
 ```
 The class could also include functions to sort values ​​and get values ​​according to specific conditions such as a function that returns all the values ​​of a field.
 
