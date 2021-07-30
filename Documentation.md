@@ -15,10 +15,12 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 | Type | Method |
 | --- | --- |
 | `Error` | connect_to_host(url: String, ssl: bool = false, connect_timeout: int = 30) |
+| `Status` | get_status() |
 | `Array` | execute(sql: String) |
 | `void` | rollback(process_id: int, process_key: int) |
 | `void` | close(clean_closure: bool = true) |
 | `void` | set_ssl_connection() |
+| `void` | poll() |
 
 **SIGNALS:**
 
@@ -30,29 +32,39 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 
 **ENUMARATIONS:**
 
+`enum` Status
+
+- STATUS_NONE = 0 --- A status representing a `PostgreSQLClient` that is disconnected.
+- STATUS_CONNECTING = 1 --- A status representing a `PostgreSQLClient` that is connecting to a host.
+- STATUS_CONNECTED = 2 --- A status representing a `PostgreSQLClient` that is connected to a host.
+- STATUS_ERROR = 3 --- A status representing a `PostgreSQLClient` in error state.
+
+---
+
 `enum` DataTypePostgreSQL
 
 - BOOLEAN = 16 --- Postgresql data type of type `boolean`.
-- SMALLINT = 21, --- Postgresql data type of type `smallint`.
-- INTEGER = 23, --- Postgresql data type of type `integer`.
-- BIGINT = 20, --- Postgresql data type of type `bigint`.
-- REAL = 700, --- Postgresql data type of type `real`.
+- SMALLINT = 21 --- Postgresql data type of type `smallint`.
+- INTEGER = 23 --- Postgresql data type of type `integer`.
+- BIGINT = 20 --- Postgresql data type of type `bigint`.
+- REAL = 700 --- Postgresql data type of type `real`.
 - DOUBLE_PRECISION = 701, --- Postgresql data type of type `double precision`.
-- TEXT = 25, --- Postgresql data type of type `text`.
-- JSON = 114, --- Postgresql data type of type `json`.
-- JSONB = 3802, --- Postgresql data type of type `jsonb`.
-- BITEA = 17, --- Postgresql data type of type `bitea`.
-- POINT = 600, --- Postgresql data type of type `point`.
-- BOX = 603, --- Postgresql data type of type `box`.
-- LSEG = 601, --- Postgresql data type of type `lseg`.
-- LINE = 628, --- Postgresql data type of type `line`.
+- TEXT = 25 --- Postgresql data type of type `text`.
+- JSON = 114 --- Postgresql data type of type `json`.
+- JSONB = 3802 --- Postgresql data type of type `jsonb`.
+- BITEA = 17 --- Postgresql data type of type `bitea`.
+- POINT = 600 --- Postgresql data type of type `point`.
+- BOX = 603 --- Postgresql data type of type `box`.
+- LSEG = 601 --- Postgresql data type of type `lseg`.
+- LINE = 628 --- Postgresql data type of type `line`.
 - CIRCLE = 718 --- Postgresql data type of type `circle`.
 
-NOTE: Not all PostgreSQL data types are supported by PostgreSQLClient, but will be in a future release with a PostgreSQL to native GDscript type conversion table in the documentation.
+NOTE: Not all PostgreSQL data types are supported by PostgreSQLClient, but will be in a future release.
 
 ---
 
 **Property Descriptions**
+
 - `float`  PROTOCOL_VERSION *const*
 
 Default value: `3.0`
@@ -93,7 +105,13 @@ The `ssl` parameter is unstable, therefore do not pass to `true`. The problem wi
 - `Array`  execute(sql: String)
 
 Allows to send an SQL string to the backend that should run.
-The `sql` parameter can contain one or more valid SQL statements. Returns an `Array` of `PostgreSQLQueryResult`. There are as many `PostgreSQLQueryResult` elements in the array as there are SQL statements in `sql` (sof in exceptional cases).
+The `sql` parameter can contain one or more valid SQL statements. Returns an `Array` of `PostgreSQLQueryResult`. There are as many `PostgreSQLQueryResult` elements in the array as there are SQL statements in `sql` (except in exceptional cases).
+
+---
+
+- `Status`  get_status()
+
+Returns the status of the connection (see the Status enumeration). 
 
 ---
 
@@ -105,7 +123,7 @@ Do not use because it is too unstable, will be subject to modification in future
 
 - `void`  close(clean_closure: bool = true)
 
-Allows you to close the connection with the backend. If clean_closure is `true`, the frontend will notify the backend that it requests to close the connection. If `false`, the frontend forcibly closes the connection without notifying the backend (not recommended sof in exceptional cases).
+Allows you to close the connection with the backend. If clean_closure is `true`, the frontend will notify the backend that it requests to close the connection. If `false`, the frontend forcibly closes the connection without notifying the backend (not recommended except in exceptional cases).
 
 Has no effect if the frontend is not already connected to the backend.
 
@@ -114,6 +132,13 @@ Has no effect if the frontend is not already connected to the backend.
 - `void`  set_ssl_connection()
 
 Not working at the moment, don't use it. will be subject to change in future versions.
+
+---
+
+- `void`  poll()
+
+Poll the connection to check for incoming messages.
+Ideally, it should be called before `PostgreSQLClient.execute()` for it to work properly and called frequently in a loop.
 
 ---
 
@@ -163,6 +188,7 @@ The `PostgreSQLQueryResult` class is a subclass of `PostgreSQLClient` which is n
 ---
 
 **Property Descriptions**
+
 `int`  number_of_fields_in_a_row *const*
 
 Default value: `0`
@@ -215,7 +241,23 @@ Example return value:
 There are 3 rows.
 Each row contains the value of 2 fields: The row identifier and a character string.
 
-/!\\  At the moment, it doesn't only return native types! this will be the case in the future version! this is one of the first mistakes I made while writing PostgreSQLClient.  /!\\
+
+**Table of type PostgreSQL equivalent to Godot**
+| Types postgres | Type Godot |
+| --- | --- |
+| `null` | `null` |
+| `smallint`, `integer`, `bigint` | `int` |
+| `real`, `double precision` | `float` |
+| `text` | `String` |
+| `json`, `jsonb` | `JSONParseResult` |
+| `bitea` | `PoolByteArray` |
+| `point` | `Vector2` |
+| `box` | `Rect2` |
+| `lseg` | `PoolVector2Array` |
+| `line`, `circle` | `Vector3` |
+
+Note:
+- Not all PostgreSQL types are supported yet.
 
 ---
 
@@ -240,3 +282,8 @@ Returns all the values of a field.
 
 Returns the object ID of the data type of the field.
 `field_name` is the name of the field whose type we get. Can return `-1` if the field name is unknown. The `field_name` parameter is case sensitive.
+
+Contacts:
+=======================
+- Discord: Kuwazy#8194
+- Email: zenpolcorporation@gmail.com
