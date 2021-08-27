@@ -28,13 +28,14 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 | --- |
 | connection_closed(was_clean_close: bool) |
 | connection_error() |
+| authentication_error(error_object: Dictionnary) |
 | connection_established() |
 
 **ENUMARATIONS:**
 
 `enum` Status
 
-- STATUS_NONE = 0 --- A status representing a `PostgreSQLClient` that is disconnected.
+- STATUS_DISCONNECTED = 0 --- A status representing a `PostgreSQLClient` that is disconnected.
 - STATUS_CONNECTING = 1 --- A status representing a `PostgreSQLClient` that is connecting to a host.
 - STATUS_CONNECTED = 2 --- A status representing a `PostgreSQLClient` that is connected to a host.
 - STATUS_ERROR = 3 --- A status representing a `PostgreSQLClient` in error state.
@@ -48,11 +49,21 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 - INTEGER = 23 --- Postgresql data type of type `integer`.
 - BIGINT = 20 --- Postgresql data type of type `bigint`.
 - REAL = 700 --- Postgresql data type of type `real`.
-- DOUBLE_PRECISION = 701, --- Postgresql data type of type `double precision`.
+- DOUBLE_PRECISION = 701 --- Postgresql data type of type `double precision`.
 - TEXT = 25 --- Postgresql data type of type `text`.
+- CHARACTER = 1042 --- Postgresql data type of type `character` *alias* `char`.
+- CHARACTER_VARYING = 3802 --- Postgresql data type of type `character varying` *alias* `varchar`.
 - JSON = 114 --- Postgresql data type of type `json`.
 - JSONB = 3802 --- Postgresql data type of type `jsonb`.
+- XML = 142 --- Postgresql data type of type `xml`.
 - BITEA = 17 --- Postgresql data type of type `bitea`.
+- CIDR = 650 --- Postgresql data type of type `cidr`.
+- INET = 869 --- Postgresql data type of type `inet`.
+- MACADDR = 829 --- Postgresql data type of type `macaddr`.
+- MACADDR8 = 774 --- Postgresql data type of type `macaddr8`.
+- BIT = 1560 --- Postgresql data type of type `bit`.
+- BIT_VARYING = 1562 --- Postgresql data type of type `bit varying`.
+- UUID = 2950 --- Postgresql data type of type `uuid`.
 - POINT = 600 --- Postgresql data type of type `point`.
 - BOX = 603 --- Postgresql data type of type `box`.
 - LSEG = 601 --- Postgresql data type of type `lseg`.
@@ -89,7 +100,7 @@ Example of a typical value that a backend might return. Values may differ depend
 ---
 
 **Method Descriptions**
-- `Error`  connect_to_host(url: String, ssl: bool = false, connect_timeout: int = 30)
+- `Error`  connect_to_host(url: String, ssl: bool = true, connect_timeout: int = 30)
 
 Allows you to connect to a Postgresql backend at the specified `url`.
 
@@ -98,7 +109,9 @@ All other PostgreSQL URL syntaxes specified in this page [https://www.postgresql
 
 Noted that the default port for PostgreSQL is `5432`.
 
-The `ssl` parameter is unstable, therefore do not pass to `true`. The problem will be fixed in the future version.
+If SSL is True, the frontend will try to establish a secure SSL / TLS connection with the backend.
+If the server is unfavorable, the connection will fail. Most of the time, all PostgreSQL backends are good at making an ss / tls connection.
+Old servers can be an exception. Passing the parameter to true is advisable for production use.
 
 ---
 
@@ -132,6 +145,7 @@ Has no effect if the frontend is not already connected to the backend.
 - `void`  set_ssl_connection()
 
 Not working at the moment, don't use it. will be subject to change in future versions.
+If you want to establish a secure SSL/TLS connection with the backend, you have to do it with connect_to_host () by setting the ssl parameter to true.
 
 ---
 
@@ -156,13 +170,20 @@ Do not listen to this signal, does not work. will be subject to change see remov
 
 ---
 
+authentication_error(error_object: Dictionnary)
+
+Triggered when the authentication process failed during contact with the target backend.
+The error_object parameter is a dictionary that contains various information during the nature of the error.
+
+---
+
 - connection_established()
 
 Trigger when the connection between the frontend and the backend is established. This is usually a good time to start making requests to the backend with `execute ()`.
 
 ---
 
-DOCUMENTATION PostgreSQLQueryResult (NON FINALISÉE):
+DOCUMENTATION PostgreSQLQueryResult:
 ====================================================
 **Descriptions**
 
@@ -248,8 +269,7 @@ Each row contains the value of 2 fields: The row identifier and a character stri
 | `null` | `null` |
 | `smallint`, `integer`, `bigint` | `int` |
 | `real`, `double precision` | `float` |
-| `text` | `String` |
-| `json`, `jsonb` | `String` |
+| `text`, `character` *alias* `char`, `character varying` *alias* `varchar`, `json`, `jsonb`, `xml`, `cidr`, `inet`, `macaddr`, `macaddr8`, `bit`, `bit varying`, `uuid` | `String` |
 | `bitea` | `PoolByteArray` |
 | `point` | `Vector2` |
 | `box` | `Rect2` |
@@ -286,4 +306,4 @@ Returns the object ID of the data type of the field.
 Contacts:
 =======================
 - Discord: Kuwazy#8194
-- Email: zenpolcorporation@gmail.com
+- email: sammarzin22@gmail.com
