@@ -5,8 +5,6 @@ support logging and a special method to see an error report on the query to perf
 
 Supports all postgres value types.
 
-I need to fix the ssl / tls connection
-
 clean the script from all `print()` and create a dedicated logging function
 
 once all this is done, publish in AssetLIB
