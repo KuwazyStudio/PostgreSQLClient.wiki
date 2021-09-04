@@ -1,5 +1,15 @@
 
 
+HOW TO USE?:
+====================================
+Find an example of minimalist use in the <a href="./Helloworld.gd">Helloworld.gd</a> file. Other examples will be provided later.
+
+You can also watch <a href="https://github.com/finepointcgi">Mitch McCollum (finepointcgi)</a> video tutorial here:
+<p align="center">
+	<a href="https://youtu.be/4GgevRacFkY"><img src="https://img.youtube.com/vi/4GgevRacFkY/0.jpg" alt="Tuto"></a>
+</p>
+
+
 PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 ====================================
 
@@ -8,7 +18,8 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 | Type | Properties | Default value |
 | --- | --- | --- |
 | `float` | PROTOCOL_VERSION *const* | 3.0 |
-| `dictionary` | parameter_status *reader alone* | {} |
+| `Dictionary` | parameter_status *reader alone* | {} |
+| `Dictionary` | error_object *reader alone* | {} |
 
 **METHODS:**
 
@@ -84,9 +95,9 @@ Version number (minor.major) of the PostgreSQL protocol used when connecting to 
 
 ---
 
-- `dictionary` parameter_status *reader alone*
+- `Dictionary` parameter_status *reader alone*
 
-Default value: {}
+Default value: `{}`
 
 A dictionary that contains various information about the execution state of the server. For security reasons the dictionary is always empty if the frontend is disconnected from the backend and updates once the connection is established.
 
@@ -96,6 +107,17 @@ Example of a typical value that a backend might return. Values may differ depend
 ```
 {"DateStyle":"ISO, DMY", "IntervalStyle":"postgres", "TimeZone":"Europe/Paris", "application_name":"", "client_encoding":"UTF8", "integer_datetimes":"on", "is_superuser":"off", "server_encoding":"UTF8", "server_version":"12.7 (Ubuntu 12.7-0ubuntu0.20.04.1)", "session_authorization":"samuel", "standard_conforming_strings":"on"}
 ```
+
+---
+
+- `Dictionary` error_object *reader alone*
+
+Default value: `{}`
+
+A dictionary which contains various information on the execution errors of the last requests made on the backend (usually after using the `execute()` method).
+If the dictionary is empty, it means that the backend did not detect any error in the query.
+Should be used ideally after each use of the `execute()` method.
+For security reasons, the dictionary is empty when the frontend is not connected to the backend.
 
 ---
 
@@ -109,9 +131,9 @@ All other PostgreSQL URL syntaxes specified in this page [https://www.postgresql
 
 Noted that the default port for PostgreSQL is `5432`.
 
-If SSL is True, the frontend will try to establish a secure SSL / TLS connection with the backend.
-If the server is unfavorable, the connection will fail. Most of the time, all PostgreSQL backends are good at making an ss / tls connection.
-Old servers can be an exception. Passing the parameter to true is advisable for production use.
+If `ssl` is `true`, the frontend will try to establish a secure SSL/TLS connection with the backend.
+If the server is unfavorable, the connection will fail. Most of the time, all PostgreSQL backends are good at making an SSL/TLS connection.
+Old servers can be an exception. Passing the parameter to `true` is advisable for production use.
 
 ---
 
@@ -145,7 +167,7 @@ Has no effect if the frontend is not already connected to the backend.
 - `void`  set_ssl_connection()
 
 Not working at the moment, don't use it. will be subject to change in future versions.
-If you want to establish a secure SSL/TLS connection with the backend, you have to do it with connect_to_host () by setting the ssl parameter to true.
+If you want to establish a secure SSL/TLS connection with the backend, you have to do it with `connect_to_host()` by setting the `ssl` parameter to `true`.
 
 ---
 
@@ -194,10 +216,11 @@ The `PostgreSQLQueryResult` class is a subclass of `PostgreSQLClient` which is n
 
 | Type | Properties | Default value |
 | --- | --- | --- |
-| `int` | number_of_fields_in_a_row *const* | 0 |
-| `Array` | row_description *const* | \[\] |
-| `Array` | data_row *const* | \[\] |
-| `String` | command_tag *const* | \"\" |
+| `int` | number_of_fields_in_a_row *reader alone* | 0 |
+| `Array` | row_description *reader alone* | \[\] |
+| `Array` | data_row *reader alone* | \[\] |
+| `String` | command_tag *reader alone* | \"\" |
+| `Dictionary` | notice *reader alone* | {} |
 
 **METHODS:**
 
@@ -286,6 +309,14 @@ Note:
 Default value: `""`
 
 This is usually a single word that identifies which SQL command was completed.
+
+---
+
+`Dictionary` notice *const*
+
+Default value: `{}`
+
+Represents various information about the execution status of the query notified by the backend. Can be empty.
 
 ---
 
