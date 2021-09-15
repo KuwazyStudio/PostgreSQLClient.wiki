@@ -1,6 +1,3 @@
-FREQUENTLY ASKED QUESTIONS
-==========================
-
 I get the error "SASLAuthentication No Support" (or "AuthenticationSASLContinue No support"), what does this mean?
 
 
