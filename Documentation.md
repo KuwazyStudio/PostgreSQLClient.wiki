@@ -10,8 +10,9 @@ You can also watch <a href="https://github.com/finepointcgi">Mitch McCollum (fin
 </p>
 
 
-PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
+PostgreSQLClient DOCUMENTATION:
 ====================================
+Note: This documentation only deals with the postgreSQL Client version for godot 3.x. Documentation for 4.x is still in the works.
 
 **PROPERTIES:**
 
@@ -19,18 +20,16 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 | --- | --- | --- |
 | `float` | PROTOCOL_VERSION *const* | 3.0 |
 | `Dictionary` | parameter_status *reader alone* | {} |
-| `Dictionary` | error_object *reader alone* | {} |
 
 **METHODS:**
 
 | Type | Method |
 | --- | --- |
-| `Error` | connect_to_host(url: String, ssl: bool = false, connect_timeout: int = 30) |
+| `Error` | connect_to_host(url: String, secure_connection_method: PostgreSQLClient.SecureConnectionMethod = SecureConnectionMethod.NONE, connect_timeout: int = 30) |
 | `Status` | get_status() |
-| `Array` | execute(sql: String) |
-| `void` | rollback(process_id: int, process_key: int) |
+| `Error` | execute(sql: String) |
+| `void` | rollback(process_id: int, process_key: int, secure_connection_method: int = SecureConnectionMethod.NONE) |
 | `void` | close(clean_closure: bool = true) |
-| `void` | set_ssl_connection() |
 | `void` | poll() |
 
 **SIGNALS:**
@@ -41,8 +40,17 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 | connection_error() |
 | authentication_error(error_object: Dictionnary) |
 | connection_established() |
+| data_received(error_object: Dictionary, transaction_status: PostgreSQLClient.TransactionStatus, datas: Array) |
 
 **ENUMARATIONS:**
+
+`enum` SecureConnectionMethod
+
+- NONE = 0 --- Represent a connection that is not secure.
+- SSL = 1 --- Represents a connection secured by an overlay of the SSL/TLS protocol.
+- GSSAPI = 2 --- Represents a connection secured by an overlay of the GSSAPI protocol.
+
+---
 
 `enum` Status
 
@@ -50,6 +58,8 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 - STATUS_CONNECTING = 1 --- A status representing a `PostgreSQLClient` that is connecting to a host.
 - STATUS_CONNECTED = 2 --- A status representing a `PostgreSQLClient` that is connected to a host.
 - STATUS_ERROR = 3 --- A status representing a `PostgreSQLClient` in error state.
+
+NOTE: The Status enumeration may not be exposed in future versions.
 
 ---
 
@@ -64,7 +74,7 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 - TEXT = 25 --- Postgresql data type of type `text`.
 - CHARACTER = 1042 --- Postgresql data type of type `character` *alias* `char`.
 - CHARACTER_VARYING = 3802 --- Postgresql data type of type `character varying` *alias* `varchar`.
-- JSON = 114 --- Postgresql data type of type `json`.
+- JSON_ = 114 --- Postgresql data type of type `json`.
 - JSONB = 3802 --- Postgresql data type of type `jsonb`.
 - XML = 142 --- Postgresql data type of type `xml`.
 - BITEA = 17 --- Postgresql data type of type `bitea`.
@@ -80,8 +90,18 @@ PostgreSQLClient DOCUMENTATION (NOT FINALIZED):
 - LSEG = 601 --- Postgresql data type of type `lseg`.
 - LINE = 628 --- Postgresql data type of type `line`.
 - CIRCLE = 718 --- Postgresql data type of type `circle`.
+- DATE = 1082 --- Postgresql data type of type `date`.
+- TIME = 1266 --- Postgresql data type of type `time`.
 
 NOTE: Not all PostgreSQL data types are supported by PostgreSQLClient, but will be in a future release.
+
+---
+
+`enum` TransactionStatus
+
+- NOT_IN_A_TRANSACTION_BLOCK = 0 --- Represents one or more querys that is not in a transaction block.
+- IN_A_TRANSACTION_BLOCK = 1 --- Represents one or more querys that are in a transaction block.
+- IN_A_FAILED_TRANSACTION_BLOCK = 2 --- Represents one or more querys in a transaction block with a error state.
 
 ---
 
@@ -110,19 +130,8 @@ Example of a typical value that a backend might return. Values may differ depend
 
 ---
 
-- `Dictionary` error_object *reader alone*
-
-Default value: `{}`
-
-A dictionary which contains various information on the execution errors of the last requests made on the backend (usually after using the `execute()` method).
-If the dictionary is empty, it means that the backend did not detect any error in the query.
-Should be used ideally after each use of the `execute()` method.
-For security reasons, the dictionary is empty when the frontend is not connected to the backend.
-
----
-
 **Method Descriptions**
-- `Error`  connect_to_host(url: String, ssl: bool = true, connect_timeout: int = 30)
+- `Error`  connect_to_host(url: String, secure_connection_method: int = SecureConnectionMethod.NONE, connect_timeout: int = 30)
 
 Allows you to connect to a Postgresql backend at the specified `url`.
 
@@ -131,26 +140,30 @@ All other PostgreSQL URL syntaxes specified in this page [https://www.postgresql
 
 Noted that the default port for PostgreSQL is `5432`.
 
-If `ssl` is `true`, the frontend will try to establish a secure SSL/TLS connection with the backend.
-If the server is unfavorable, the connection will fail. Most of the time, all PostgreSQL backends are good at making an SSL/TLS connection.
-Old servers can be an exception. Passing the parameter to `true` is advisable for production use.
+The `secure_connection_method` parameter specifies the secure connection method of the frontend that it will try to establish with the backend.
+If the server is unfavorable, the connection will fail. Most of the time, all PostgreSQL backends are good at establishing an SSL / TLS connection.
+Old servers can be an exception.
+
+The `connect_timeout` parameter specifies the maximum duration of the connection process. If the backend does not respond during this time, the connection will be considered to have failed.
 
 ---
 
-- `Array`  execute(sql: String)
+- `Error`  execute(sql: String)
 
 Allows to send an SQL string to the backend that should run.
-The `sql` parameter can contain one or more valid SQL statements. Returns an `Array` of `PostgreSQLQueryResult`. There are as many `PostgreSQLQueryResult` elements in the array as there are SQL statements in `sql` (except in exceptional cases).
+The `sql` parameter can contain one or more valid SQL statements.
 
 ---
 
 - `Status`  get_status()
 
-Returns the status of the connection (see the Status enumeration). 
+Returns the status of the connection (see the Status enumeration).
+Note that you should be able to use PostgreSQLCient without using it.
+The method may no longer be exposed in the future version.
 
 ---
 
-- `void`  rollback(process_id : int, process_key : int)
+- `void`  rollback(process_id : int, process_key : int, secure_connection_method: int = SecureConnectionMethod.NONE)
 
 Do not use because it is too unstable, will be subject to modification in future versions.
 
@@ -161,13 +174,6 @@ Do not use because it is too unstable, will be subject to modification in future
 Allows you to close the connection with the backend. If clean_closure is `true`, the frontend will notify the backend that it requests to close the connection. If `false`, the frontend forcibly closes the connection without notifying the backend (not recommended except in exceptional cases).
 
 Has no effect if the frontend is not already connected to the backend.
-
----
-
-- `void`  set_ssl_connection()
-
-Not working at the moment, don't use it. will be subject to change in future versions.
-If you want to establish a secure SSL/TLS connection with the backend, you have to do it with `connect_to_host()` by setting the `ssl` parameter to `true`.
 
 ---
 
@@ -202,6 +208,18 @@ The error_object parameter is a dictionary that contains various information dur
 - connection_established()
 
 Trigger when the connection between the frontend and the backend is established. This is usually a good time to start making requests to the backend with `execute ()`.
+
+---
+
+- data_received(error_object: Dictionary, transaction_status: PostgreSQLClient.TransactionStatus, datas: Array)
+
+Emitted when data is sent by the backend, usually after using the `execute()` method.
+It is also possible for the backend to send data which is not expressly requested by the frontend command flow so you should handle unsolicited messages to avoid any issues.
+
+The `error_object` parameter is a `Dictionary` which contains various information on the execution errors of the last requests made on the backend (usually after using the `execute()` method).
+If the dictionary is empty, it means that the backend did not detect any error in the query.
+
+The `datas` parameter is a `Array` of `PostgreSQLQueryResult`. There are as many `PostgreSQLQueryResult` elements in the array as there are SQL statements in `sql` (except in exceptional cases).
 
 ---
 
@@ -292,7 +310,7 @@ Each row contains the value of 2 fields: The row identifier and a character stri
 | `null` | `null` |
 | `smallint`, `integer`, `bigint` | `int` |
 | `real`, `double precision` | `float` |
-| `text`, `character` *alias* `char`, `character varying` *alias* `varchar`, `json`, `jsonb`, `xml`, `cidr`, `inet`, `macaddr`, `macaddr8`, `bit`, `bit varying`, `uuid` | `String` |
+| `text`, `character` *alias* `char`, `character varying` *alias* `varchar`, `json`, `jsonb`, `xml`, `cidr`, `inet`, `macaddr`, `macaddr8`, `bit`, `bit varying`, `uuid`, `date`, `time` | `String` |
 | `bitea` | `PoolByteArray` |
 | `point` | `Vector2` |
 | `box` | `Rect2` |
@@ -301,6 +319,7 @@ Each row contains the value of 2 fields: The row identifier and a character stri
 
 Note:
 - Not all PostgreSQL types are supported yet.
+- I may later change the date and time type to Dictionary, but I'm not sure...
 
 ---
 
