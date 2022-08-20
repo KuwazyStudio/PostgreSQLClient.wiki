@@ -12,7 +12,7 @@ You can also watch <a href="https://github.com/finepointcgi">Mitch McCollum (fin
 
 PostgreSQLClient DOCUMENTATION:
 ====================================
-Note: This documentation only deals with the postgreSQL Client version for godot 3.x. Documentation for 4.x is still in the works.
+Note: This documentation only deals with the postgreSQL Client version for godot 3.x. <a href="https://github.com/Marzin-bot/PostgreSQLClient/tree/alpha#readme">Documentation for 4.x</a> is still in the works.
 
 **PROPERTIES:**
 
